@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Домашнее задание: Logical, Ternary, Switch</title>
+    <style>
+      :root {
+        --bg: #f5efe4;
+        --surface: rgba(255, 250, 242, 0.92);
+        --surface-strong: #fffdf8;
+        --text: #1e1b18;
+        --muted: #5f574f;
+        --accent: #c8643b;
+        --accent-dark: #7e3a22;
+        --line: rgba(60, 42, 30, 0.12);
+        --shadow: 0 20px 50px rgba(71, 46, 26, 0.12);
+        --radius: 22px;
+        --mono: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+        --sans: "Trebuchet MS", "Segoe UI", sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        font-family: var(--sans);
+        color: var(--text);
+        background:
+          radial-gradient(
+            circle at top left,
+            rgba(200, 100, 59, 0.18),
+            transparent 28%
+          ),
+          radial-gradient(
+            circle at top right,
+            rgba(142, 97, 56, 0.18),
+            transparent 26%
+          ),
+          linear-gradient(180deg, #f7f1e8 0%, #f2eadc 100%);
+        line-height: 1.6;
+      }
+
+      .page {
+        width: min(1120px, calc(100% - 32px));
+        margin: 0 auto;
+        padding: 32px 0 56px;
+      }
+
+      .hero {
+        background: linear-gradient(
+          135deg,
+          rgba(255, 248, 238, 0.96),
+          rgba(248, 237, 220, 0.9)
+        );
+        border: 1px solid var(--line);
+        border-radius: 32px;
+        box-shadow: var(--shadow);
+        padding: 34px 28px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .hero::after {
+        content: "";
+        position: absolute;
+        right: -40px;
+        top: -40px;
+        width: 180px;
+        height: 180px;
+        border-radius: 50%;
+        background: rgba(200, 100, 59, 0.12);
+      }
+
+      .eyebrow {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 999px;
+        background: rgba(200, 100, 59, 0.1);
+        color: var(--accent-dark);
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      h1,
+      h2,
+      h3 {
+        margin: 0 0 12px;
+        line-height: 1.15;
+      }
+
+      h1 {
+        margin-top: 16px;
+        font-size: clamp(32px, 5vw, 56px);
+        max-width: 12ch;
+      }
+
+      .lead {
+        max-width: 72ch;
+        color: var(--muted);
+        font-size: 18px;
+        margin: 0;
+      }
+
+      .hero-grid,
+      .topic-grid,
+      .task-grid {
+        display: grid;
+        gap: 18px;
+      }
+
+      .hero-grid {
+        grid-template-columns: 1.5fr 1fr;
+        margin-top: 28px;
+      }
+
+      .hero-card,
+      .topic-card,
+      .task-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+      }
+
+      .hero-card {
+        padding: 20px;
+      }
+
+      .hero-card h3 {
+        font-size: 18px;
+        margin-bottom: 10px;
+      }
+
+      .hero-card p,
+      .topic-card p,
+      .task-card p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .checklist {
+        margin: 14px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .checklist li {
+        padding-left: 20px;
+        position: relative;
+        margin-bottom: 10px;
+      }
+
+      .checklist li::before {
+        content: "•";
+        position: absolute;
+        left: 0;
+        color: var(--accent);
+        font-weight: 700;
+      }
+
+      section {
+        margin-top: 28px;
+      }
+
+      .section-title {
+        margin-bottom: 14px;
+        font-size: 28px;
+      }
+
+      .section-text {
+        max-width: 74ch;
+        color: var(--muted);
+        margin: 0 0 20px;
+      }
+
+      .topic-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .topic-card {
+        padding: 22px;
+      }
+
+      .topic-card code,
+      .task-card code {
+        font-family: var(--mono);
+        background: rgba(126, 58, 34, 0.08);
+        border-radius: 8px;
+        padding: 2px 6px;
+        font-size: 0.95em;
+      }
+
+      .task-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .task-card {
+        padding: 22px;
+      }
+
+      .task-number {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: #2d2018;
+        color: #fffaf4;
+        font-weight: 700;
+        margin-bottom: 14px;
+      }
+
+      .task-tag {
+        display: inline-block;
+        margin-bottom: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: rgba(200, 100, 59, 0.1);
+        color: var(--accent-dark);
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+
+      .instruction-title {
+        font-size: 16px;
+        margin: 0 0 10px;
+      }
+
+      .instruction-list {
+        margin: 0 0 14px;
+        padding-left: 20px;
+        color: var(--muted);
+      }
+
+      .instruction-list li {
+        margin-bottom: 6px;
+      }
+
+      .example {
+        background: var(--surface-strong);
+        border: 1px dashed rgba(126, 58, 34, 0.22);
+        border-radius: 16px;
+        padding: 14px;
+        font-size: 14px;
+        color: var(--text);
+      }
+
+      .example strong {
+        color: var(--accent-dark);
+      }
+
+      footer {
+        margin-top: 28px;
+        padding: 20px 22px;
+        border-radius: 22px;
+        background: rgba(45, 32, 24, 0.95);
+        color: #f8efe1;
+      }
+
+      footer p {
+        margin: 0;
+      }
+
+      @media (max-width: 860px) {
+        .hero-grid,
+        .topic-grid,
+        .task-grid {
+          grid-template-columns: 1fr;
+        }
+
+        .page {
+          width: min(100% - 20px, 1120px);
+        }
+
+        .hero {
+          padding: 26px 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section>
+        <h2 class="section-title">Домашнее задание: 12 задач</h2>
+        <p class="section-text">
+          Во всех заданиях старайтесь именно перезаписывать переменную внутри
+          условий. Это поможет привыкнуть к реальной практике написания кода.
+        </p>
+
+        <div class="task-grid">
+          <article class="task-card">
+            <div class="task-number">1</div>
+            <div class="task-tag">Logical &&</div>
+            <h3 class="instruction-title">Проверка допуска</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай переменные <code>age</code> и <code>hasIdCard</code>.
+              </li>
+              <li>
+                Если возраст от 18 и документ есть, запиши в
+                <code>result</code> строку "Доступ разрешен".
+              </li>
+              <li>Иначе перезапиши <code>result</code> в "Доступ запрещен".</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>age = 19</code>,
+              <code>hasIdCard = true</code> → "Доступ разрешен"
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">2</div>
+            <div class="task-tag">Logical &&</div>
+            <h3 class="instruction-title">Вход в аккаунт</h3>
+            <ul class="instruction-list">
+              <li>Создай <code>login</code> и <code>password</code>.</li>
+              <li>
+                Если <code>login === "admin"</code> и
+                <code>password === "1234"</code>, запиши в
+                <code>status</code> "Успешный вход".
+              </li>
+              <li>Иначе перезапиши <code>status</code> в "Ошибка входа".</li>
+            </ul>
+            <div class="example">
+              <strong>Подсказка:</strong> здесь должны совпасть обе части
+              условия.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">3</div>
+            <div class="task-tag">Logical ||</div>
+            <h3 class="instruction-title">Скидка</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай переменные <code>isStudent</code> и
+                <code>isPensioner</code>.
+              </li>
+              <li>
+                Если хотя бы одно значение true, запиши в
+                <code>message</code> "Скидка есть".
+              </li>
+              <li>Иначе перезапиши <code>message</code> в "Скидки нет".</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>false || true</code> дает true.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">4</div>
+            <div class="task-tag">Logical ||</div>
+            <h3 class="instruction-title">Прогулка</h3>
+            <ul class="instruction-list">
+              <li>Создай <code>isSunny</code> и <code>isWeekend</code>.</li>
+              <li>
+                Если на улице солнечно или сегодня выходной, запиши в
+                <code>plan</code> "Идем гулять".
+              </li>
+              <li>Иначе перезапиши <code>plan</code> в "Остаемся дома".</li>
+            </ul>
+            <div class="example">
+              <strong>Важно:</strong> для <code>||</code> достаточно одного
+              true.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">5</div>
+            <div class="task-tag">Logical &&</div>
+            <h3 class="instruction-title">Онлайн-курс</h3>
+            <ul class="instruction-list">
+              <li>Создай <code>hasAccount</code> и <code>paidCourse</code>.</li>
+              <li>
+                Если аккаунт есть и курс оплачен, запиши в
+                <code>access</code> "Курс открыт".
+              </li>
+              <li>Иначе перезапиши <code>access</code> в "Курс закрыт".</li>
+            </ul>
+            <div class="example">
+              <strong>Подумай:</strong> если одно условие false, итог у
+              <code>&&</code> будет false.
+            </div>
+          </article>
+
+          <article class="task-card" style="background: black; color: black">
+            <div class="task-number">6</div>
+            <div class="task-tag">Logical ||</div>
+            <h3 class="instruction-title">Проверка числа</h3>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">7</div>
+            <div class="task-tag">Switch</div>
+            <h3 class="instruction-title">День недели</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай переменную <code>dayNumber</code> со значением от 1 до 7.
+              </li>
+              <li>
+                Через <code>switch</code> запиши в <code>dayName</code> название
+                дня недели.
+              </li>
+              <li>
+                Если число неверное, перезапиши <code>dayName</code> в "Нет
+                такого дня".
+              </li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>3</code> → "Среда".
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">8</div>
+            <div class="task-tag">Switch</div>
+            <h3 class="instruction-title">Роль пользователя</h3>
+            <ul class="instruction-list">
+              <li>
+                Создай переменную <code>role</code>: <code>"admin"</code>,
+                <code>"teacher"</code>, <code>"student"</code> или другое.
+              </li>
+              <li>
+                Через <code>switch</code> запиши в
+                <code>roleText</code> понятное описание роли.
+              </li>
+              <li>Для неизвестного значения используй <code>default</code>.</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> <code>"teacher"</code> → "Преподаватель".
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">9</div>
+            <div class="task-tag">Ternary</div>
+            <h3 class="instruction-title">Совершеннолетний</h3>
+            <ul class="instruction-list">
+              <li>Создай переменную <code>userAge</code>.</li>
+              <li>
+                Через тернарный оператор запиши в <code>text</code> либо
+                "Совершеннолетний", либо "Несовершеннолетний".
+              </li>
+            </ul>
+            <div class="example">
+              <strong>Шаблон:</strong> <code>condition ? "Да" : "Нет"</code>
+            </div>
+          </article>
+
+          <article class="task-card" style="background: black; color: black">
+            <div class="task-number">10</div>
+            <div class="task-tag">Ternary</div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">11</div>
+            <div class="task-tag">Else If</div>
+            <h3 class="instruction-title">Оценка по баллам</h3>
+            <ul class="instruction-list">
+              <li>Создай переменную <code>points</code>.</li>
+              <li>Если баллов 90 и больше, запиши в <code>grade</code> "5".</li>
+              <li>Если 70 и больше, запиши "4".</li>
+              <li>Если 50 и больше, запиши "3".</li>
+              <li>Иначе перезапиши в "2".</li>
+            </ul>
+            <div class="example">
+              <strong>Важно:</strong> здесь уже больше двух вариантов, поэтому
+              нужен <code>else if</code>.
+            </div>
+          </article>
+
+          <article class="task-card">
+            <div class="task-number">12</div>
+            <div class="task-tag">Else If</div>
+            <h3 class="instruction-title">Температура</h3>
+            <ul class="instruction-list">
+              <li>Создай переменную <code>temperature</code>.</li>
+              <li>
+                Если температура 25 и выше, запиши в
+                <code>weather</code> "Жарко".
+              </li>
+              <li>Если 15 и выше, запиши "Тепло".</li>
+              <li>Если 5 и выше, запиши "Прохладно".</li>
+              <li>Иначе перезапиши в "Холодно".</li>
+            </ul>
+            <div class="example">
+              <strong>Пример:</strong> при
+              <code>temperature = 9</code> результат должен быть "Прохладно".
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <footer>
+        <p>
+          Совет: сначала решайте без подсказок, потом проверяйте себя через
+          <code>console.log()</code>. Если задача не получается, разбейте ее на
+          три шага: переменные, условие, вывод результата.
+        </p>
+      </footer>
+    </main>
+  </body>
+</html>
